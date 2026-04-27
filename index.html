@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>pengelola uang</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Finance Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen pb-10">
+
+    <div class="max-w-4xl mx-auto px-4 pt-8">
+        <header class="mb-8 text-center">
+            <h1 class="text-3xl font-bold text-gray-800">Finance Tracker</h1>
+            <p class="text-gray-500">Kelola keuangan Anda dengan lebih cerdas</p>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                <p class="text-sm text-gray-500 font-medium">Total Uang Masuk</p>
+                <h3 id="total-income" class="text-2xl font-bold text-green-600">Rp 0</h3>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                <p class="text-sm text-gray-500 font-medium">Total Uang Keluar</p>
+                <h3 id="total-expense" class="text-2xl font-bold text-red-600">Rp 0</h3>
+            </div>
+            <div class="bg-blue-600 p-6 rounded-2xl shadow-lg text-white">
+                <p class="text-sm opacity-80 font-medium">Saldo Akhir</p>
+                <h3 id="total-balance" class="text-2xl font-bold">Rp 0</h3>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div class="lg:col-span-4">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 sticky top-8">
+                    <h2 class="text-lg font-semibold mb-4">Tambah Transaksi</h2>
+                    <form id="transaction-form" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Nama Transaksi</label>
+                            <input type="text" id="desc" required placeholder="Contoh: Gaji, Jajan" 
+                                class="w-full mt-1 p-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Nominal (Rp)</label>
+                            <input type="number" id="amount" required placeholder="0" 
+                                class="w-full mt-1 p-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Tanggal</label>
+                            <input type="date" id="date" required 
+                                class="w-full mt-1 p-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Kategori</label>
+                            <select id="type" class="w-full mt-1 p-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition">
+                                <option value="income">Uang Masuk</option>
+                                <option value="expense">Uang Keluar</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition shadow-md">
+                            Simpan Transaksi
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="lg:col-span-8">
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="p-6 border-b border-gray-50">
+                        <h2 class="text-lg font-semibold">Riwayat Transaksi</h2>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="bg-gray-50 text-gray-600 text-sm uppercase">
+                                <tr>
+                                    <th class="px-6 py-4 font-semibold">Tanggal</th>
+                                    <th class="px-6 py-4 font-semibold">Keterangan</th>
+                                    <th class="px-6 py-4 font-semibold text-right">Nominal</th>
+                                    <th class="px-6 py-4 font-semibold text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transaction-list" class="divide-y divide-gray-100">
+                                </tbody>
+                        </table>
+                    </div>
+                    <div id="empty-state" class="p-10 text-center text-gray-400 hidden">
+                        <i class="fas fa-receipt text-4xl mb-3"></i>
+                        <p>Belum ada transaksi</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State Management
+        let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+
+        const form = document.getElementById('transaction-form');
+        const list = document.getElementById('transaction-list');
+        const emptyState = document.getElementById('empty-state');
+        
+        const totalIncomeEl = document.getElementById('total-income');
+        const totalExpenseEl = document.getElementById('total-expense');
+        const totalBalanceEl = document.getElementById('total-balance');
+
+        // Format Currency
+        const formatIDR = (number) => {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0
+            }).format(number);
+        };
+
+        // Update UI Dashboard
+        function updateSummary() {
+            const income = transactions
+                .filter(t => t.type === 'income')
+                .reduce((acc, t) => acc + t.amount, 0);
+            
+            const expense = transactions
+                .filter(t => t.type === 'expense')
+                .reduce((acc, t) => acc + t.amount, 0);
+            
+            const balance = income - expense;
+
+            totalIncomeEl.innerText = formatIDR(income);
+            totalExpenseEl.innerText = formatIDR(expense);
+            totalBalanceEl.innerText = formatIDR(balance);
+        }
+
+        // Render List
+        function renderTransactions() {
+            // Urutkan berdasarkan tanggal terbaru
+            const sortedData = [...transactions].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            list.innerHTML = '';
+            
+            if (sortedData.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                sortedData.forEach(t => {
+                    const isIncome = t.type === 'income';
+                    const row = document.createElement('tr');
+                    row.className = "hover:bg-gray-50 transition";
+                    row.innerHTML = `
+                        <td class="px-6 py-4 text-sm text-gray-600">${t.date}</td>
+                        <td class="px-6 py-4 font-medium text-gray-800">${t.desc}</td>
+                        <td class="px-6 py-4 text-right font-bold ${isIncome ? 'text-green-600' : 'text-red-600'}">
+                            ${isIncome ? '+' : '-'} ${formatIDR(t.amount)}
+                        </td>
+                        <td class="px-6 py-4 text-center">
+                            <button onclick="deleteTransaction('${t.id}')" class="text-gray-400 hover:text-red-600 transition">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </td>
+                    `;
+                    list.appendChild(row);
+                });
+            }
+            updateSummary();
+            localStorage.setItem('transactions', JSON.stringify(transactions));
+        }
+
+        // Add Transaction
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const newTransaction = {
+                id: Math.random().toString(36).substr(2, 9),
+                desc: document.getElementById('desc').value,
+                amount: parseFloat(document.getElementById('amount').value),
+                date: document.getElementById('date').value,
+                type: document.getElementById('type').value
+            };
+
+            transactions.push(newTransaction);
+            form.reset();
+            renderTransactions();
+        });
+
+        // Delete Transaction
+        window.deleteTransaction = (id) => {
+            if(confirm('Hapus transaksi ini?')) {
+                transactions = transactions.filter(t => t.id !== id);
+                renderTransactions();
+            }
+        };
+
+        // Set default date to today
+        document.getElementById('date').valueAsDate = new Date();
+
+        // Initial Load
+        renderTransactions();
+    </script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
